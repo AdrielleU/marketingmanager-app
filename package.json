@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@10.6.1",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "next dev -p 3300",
     "worker": "tsx watch --env-file=.env src/worker/index.ts",
@@ -18,35 +19,27 @@
     "db:reset": "podman compose -f compose.yaml down && podman unshare rm -rf data/postgres && mkdir -p data/postgres && podman compose -f compose.yaml up -d && sleep 3 && prisma db push"
   },
   "dependencies": {
-    "@atproto/api": "0.15.27",
-    "@prisma/client": "6.5.0",
-    "bcryptjs": "3.0.2",
-    "imapflow": "2.10.0",
-    "mailparser": "3.14.1",
-    "next": "16.4.2",
-    "pg-boss": "10.1.6",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "zod": "3.25.76"
+    "@atproto/api": "0.32.9",
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "3.0.3",
+    "imapflow": "2.12.2",
+    "mailparser": "3.15.0",
+    "next": "16.4.6",
+    "pg-boss": "10.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/mailparser": "3.9.0",
-    "@types/node": "22.15.30",
-    "@types/react": "19.1.8",
-    "@types/react-dom": "19.1.6",
-    "autoprefixer": "10.4.21",
-    "postcss": "8.5.6",
-    "prisma": "6.5.0",
-    "tailwindcss": "3.4.17",
-    "tsx": "4.20.3",
-    "typescript": "5.8.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@prisma/client",
-      "@prisma/engines",
-      "prisma",
-      "esbuild"
-    ]
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.0",
+    "postcss": "8.5.34",
+    "prisma": "6.19.3",
+    "tailwindcss": "3.4.19",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
   }
 }

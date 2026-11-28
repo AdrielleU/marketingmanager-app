@@ -1,0 +1,6 @@
+# Dependencies allowed to run install (build) scripts
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true

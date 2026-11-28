@@ -18,7 +18,7 @@ pnpm dev                          # http://localhost:3300
 pnpm worker                       # second terminal
 ```
 
-You need Node 22+, pnpm 10 and Docker or Podman. Bluesky is the easiest channel to test with: no developer app is needed, just an [app password](https://bsky.app/settings/app-passwords). Use a test account.
+You need Node 26+, pnpm 12 and Docker or Podman. Bluesky is the easiest channel to test with: no developer app is needed, just an [app password](https://bsky.app/settings/app-passwords). Use a test account.
 
 ## Making a change
 

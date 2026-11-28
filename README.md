@@ -49,7 +49,7 @@ Marketing Manager is based on the feature set of [Postiz](https://github.com/git
 
 ## Running locally
 
-Requirements: Node 22+, pnpm 10, Podman (or Docker) with compose.
+Requirements: Node 26+, pnpm 12, Podman (or Docker) with compose.
 
 ```bash
 cp .env.example .env              # then set ENCRYPTION_KEY: openssl rand -hex 32
