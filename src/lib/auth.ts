@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
-import type { Role } from '@prisma/client';
+import type { Role } from '@/generated/prisma/client';
 import { db } from './db';
 import { randomToken, sha256 } from './crypto';
 import { checkEligibility } from './eligibility';

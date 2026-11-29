@@ -9,3 +9,4 @@ next-env.d.ts
 data
 CLAUDE.local.md
 .claude/settings.local.json
+/src/generated

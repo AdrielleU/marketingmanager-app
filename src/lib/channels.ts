@@ -1,4 +1,4 @@
-import type { Channel } from '@prisma/client';
+import type { Channel } from '@/generated/prisma/client';
 import { db } from './db';
 import { decrypt, encrypt } from './crypto';
 import { getProvider } from './providers';

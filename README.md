@@ -43,7 +43,7 @@ Marketing Manager is based on the feature set of [Postiz](https://github.com/git
 | Piece | Choice |
 |---|---|
 | Web app | Next.js 16 (App Router, server actions), React 19, Tailwind 4 |
-| Database | Postgres 17 + Prisma 6 |
+| Database | Postgres 17 + Prisma 7 (pg driver adapter) |
 | Background jobs | [pg-boss](https://github.com/timgit/pg-boss) on the same Postgres (no Redis or Temporal) |
 | Auth | Email + password (bcrypt), DB-backed sessions in an httpOnly cookie |
 

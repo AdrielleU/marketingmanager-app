@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { InboxKind, Prisma } from '@prisma/client';
+import type { InboxKind, Prisma } from '@/generated/prisma/client';
 import {
   addFeed,
   addWatch,

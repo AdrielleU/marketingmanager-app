@@ -1,4 +1,4 @@
-import type { Channel, InboxKind } from '@prisma/client';
+import type { Channel, InboxKind } from '@/generated/prisma/client';
 import { db } from './db';
 import { getFreshCredentials, markNeedsReconnect } from './channels';
 import { decrypt } from './crypto';
@@ -6,7 +6,7 @@ import { getProvider } from './providers';
 import { sources, isSourceId } from './sources';
 import { ReconnectRequiredError, type InboxEntry } from './providers/types';
 import type { FeedEntry } from './sources/types';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '@/generated/prisma/client';
 import { createLogger } from './logger';
 
 const log = createLogger('inbox');

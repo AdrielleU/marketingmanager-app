@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { PostStatus } from '@prisma/client';
+import type { PostStatus } from '@/generated/prisma/client';
 import { requireOrg } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { LocalTime } from '@/components/local-time';

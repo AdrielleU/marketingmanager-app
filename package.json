@@ -13,14 +13,16 @@
     "worker:start": "tsx --env-file=.env src/worker/index.ts",
     "db:up": "podman compose -f compose.yaml up -d",
     "db:down": "podman compose -f compose.yaml down",
-    "db:push": "prisma db push",
+    "db:push": "prisma db push && prisma generate",
     "db:studio": "prisma studio",
     "typecheck": "tsc --noEmit",
-    "db:reset": "podman compose -f compose.yaml down && podman unshare rm -rf data/postgres && mkdir -p data/postgres && podman compose -f compose.yaml up -d && sleep 3 && prisma db push"
+    "db:reset": "podman compose -f compose.yaml down && podman unshare rm -rf data/postgres && mkdir -p data/postgres && podman compose -f compose.yaml up -d && sleep 3 && pnpm db:push",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@atproto/api": "0.32.9",
-    "@prisma/client": "6.19.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "3.0.3",
     "imapflow": "2.12.2",
     "mailparser": "3.15.0",
@@ -37,7 +39,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "postcss": "8.5.34",
-    "prisma": "6.19.3",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2"

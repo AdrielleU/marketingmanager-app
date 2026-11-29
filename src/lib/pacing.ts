@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma } from '@/generated/prisma/client';
 import { db } from './db';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -56,11 +56,20 @@ export async function reserveSlot(targetId: string, channelId: string, pace: Pac
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
     } catch (e) {
-      // P2034: serialization conflict with a concurrent reservation
-      const conflict = e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034';
-      if (!conflict || attempt >= RESERVE_ATTEMPTS) throw e;
+      if (!isSerializationConflict(e) || attempt >= RESERVE_ATTEMPTS) throw e;
       // Random backoff so colliding workers don't retry in lockstep
       await new Promise((r) => setTimeout(r, Math.random() * 50 * attempt));
     }
   }
+}
+
+/**
+ * A serialization conflict with a concurrent transaction. Prisma reports it as P2034, but with the
+ * pg driver adapter a conflict found at COMMIT surfaces as the adapter's own error
+ * (kind TransactionWriteConflict, Postgres SQLSTATE 40001), so both are checked.
+ */
+export function isSerializationConflict(e: unknown): boolean {
+  if (e instanceof Prisma.PrismaClientKnownRequestError) return e.code === 'P2034';
+  const cause = (e as { cause?: { kind?: string; originalCode?: string } } | null)?.cause;
+  return cause?.kind === 'TransactionWriteConflict' || cause?.originalCode === '40001';
 }
