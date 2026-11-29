@@ -1,38 +1,110 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+  Tailwind 4 puts @layer components below @layer utilities, so a utility in the
+  markup always beats a component rule, whatever the specificity. Tailwind 3
+  output was unlayered: components first, then utilities, specificity decided.
+  To keep that, the component rules below live in the utilities layer, just
+  before the generated utilities (see `@tailwind utilities`).
+*/
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import './tailwind-v3-colors.css';
 
+@theme {
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-500: #4f6ef7;
+  --color-brand-600: #3b55e6;
+  --color-brand-700: #2f43c4;
+}
+
+/*
+  Tailwind 3 → 4 compatibility: keep the v3 look.
+  - Borders: v4's default border color is currentcolor; v3 used gray-200.
+  - Buttons: v4 preflight uses cursor: default; v3 used pointer.
+  - Placeholders: v4 uses the current text color at 50%; v3 used gray-400.
+  - Table cells: v4 preflight resets all padding; v3 kept the browser's 1px on td/th.
+*/
 @layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  td,
+  th {
+    padding: 1px;
+  }
+
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
   }
 }
 
-@layer components {
-  .btn {
+@layer utilities {
+  /* Components (were @layer components in Tailwind 3). Tailwind 4 can't @apply a
+     plain class, so the shared .btn base is a grouped selector instead of `@apply btn`. */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
       disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+    @apply bg-brand-600 text-white hover:bg-brand-700;
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
   }
   .btn-danger {
-    @apply btn text-red-600 hover:bg-red-50;
+    @apply text-red-600 hover:bg-red-50;
   }
   .input {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm
-      focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100;
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs
+      focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-100;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-slate-700;
   }
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-xl border border-slate-200 bg-white shadow-xs;
   }
   .page-title {
     @apply text-xl font-semibold text-slate-900;
   }
+
+  /* Generated utilities come after the components, as in Tailwind 3. */
+  @tailwind utilities;
+
+  /*
+    Tailwind 3 space-x/space-y semantics, for the values this site uses (generated).
+    v4 changed these to `:where(.space-y-N > :not(:last-child)) { margin-block-end }`,
+    which a child's own margin utility now overrides (e.g. the analytics subtitle's
+    -mt-4 under space-y-6, which v3's spacing outranked). Here: v3's selector and
+    specificity, and v4's rule rolled back with revert-layer.
+  */
+  .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(var(--spacing) * 1); margin-bottom: 0; }
+  :where(.space-y-1 > :not(:last-child)) { margin-block: revert-layer; }
+  .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(var(--spacing) * 2); margin-bottom: 0; }
+  :where(.space-y-2 > :not(:last-child)) { margin-block: revert-layer; }
+  .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(var(--spacing) * 3); margin-bottom: 0; }
+  :where(.space-y-3 > :not(:last-child)) { margin-block: revert-layer; }
+  .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(var(--spacing) * 4); margin-bottom: 0; }
+  :where(.space-y-4 > :not(:last-child)) { margin-block: revert-layer; }
+  .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: calc(var(--spacing) * 6); margin-bottom: 0; }
+  :where(.space-y-6 > :not(:last-child)) { margin-block: revert-layer; }
 }

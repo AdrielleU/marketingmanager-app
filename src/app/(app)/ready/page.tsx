@@ -57,7 +57,7 @@ export default async function ReadyPage() {
                 </span>
               </header>
 
-              <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-sm">{t.post.content}</p>
+              <p className="whitespace-pre-wrap wrap-break-word rounded-lg bg-slate-50 p-3 text-sm">{t.post.content}</p>
 
               {images.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -65,7 +65,7 @@ export default async function ReadyPage() {
                     <a key={m.id} href={m.url} download={`${i + 1}-${m.url.split('/').pop()}`} className="group relative block h-20 w-20 overflow-hidden rounded-lg border border-slate-200" title="Download">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={m.url} alt="" className="h-full w-full object-cover" />
-                      <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-xs text-white">{i + 1}</span>
+                      <span className="absolute left-1 top-1 rounded-sm bg-black/60 px-1 text-xs text-white">{i + 1}</span>
                     </a>
                   ))}
                 </div>

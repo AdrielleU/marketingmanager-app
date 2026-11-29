@@ -42,7 +42,7 @@ export function ReplyBox({
     return (
       <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm">
         <p className="mb-1 text-xs font-medium text-emerald-700">You replied</p>
-        <p className="whitespace-pre-wrap break-words">{replyText}</p>
+        <p className="whitespace-pre-wrap wrap-break-word">{replyText}</p>
         {replyUrl && (
           <a href={replyUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-brand-600 hover:underline">
             View reply

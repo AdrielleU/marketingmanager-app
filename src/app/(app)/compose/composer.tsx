@@ -202,7 +202,7 @@ export function Composer({
                   <button
                     type="button"
                     onClick={() => setMedia((all) => all.filter((x) => x.id !== m.id))}
-                    className="absolute right-1 top-1 rounded bg-black/60 px-1 text-xs text-white"
+                    className="absolute right-1 top-1 rounded-sm bg-black/60 px-1 text-xs text-white"
                     aria-label="Remove image"
                   >
                     ✕
@@ -300,7 +300,7 @@ export function Composer({
                   </div>
                 );
               })}
-              <p className="whitespace-pre-wrap break-words text-sm">{content.slice(0, c.maxLength) || '…'}</p>
+              <p className="whitespace-pre-wrap wrap-break-word text-sm">{content.slice(0, c.maxLength) || '…'}</p>
               {content.length > c.maxLength && (
                 <p className="mt-1 text-xs text-red-600">{content.length - c.maxLength} characters over the limit</p>
               )}
@@ -317,7 +317,7 @@ export function Composer({
                 <div className="mt-2 grid grid-cols-2 gap-1">
                   {media.slice(0, c.maxImages).map((m) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={m.id} src={m.url} alt="" className="aspect-square w-full rounded object-cover" />
+                    <img key={m.id} src={m.url} alt="" className="aspect-square w-full rounded-sm object-cover" />
                   ))}
                 </div>
               )}

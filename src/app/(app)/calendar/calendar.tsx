@@ -93,7 +93,7 @@ export function Calendar({
                 {!isPast && (
                   <Link
                     href={`/compose?date=${key}`}
-                    className="hidden rounded px-1.5 text-xs text-brand-600 hover:bg-brand-50 group-hover:block"
+                    className="hidden rounded-sm px-1.5 text-xs text-brand-600 hover:bg-brand-50 group-hover:block"
                     aria-label={`New post on ${key}`}
                   >
                     + Post

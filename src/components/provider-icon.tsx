@@ -15,7 +15,7 @@ export function ProviderIcon({ provider, size = 16 }: { provider: string; size?:
   const mark = MARKS[provider] ?? { label: '?', className: 'bg-slate-400' };
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded font-bold text-white ${mark.className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-sm font-bold text-white ${mark.className}`}
       style={{ width: size, height: size, fontSize: Math.max(7, size * 0.55) }}
       aria-label={provider}
     >

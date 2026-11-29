@@ -317,7 +317,7 @@ function ItemCard({ item, drafts }: { item: Item; drafts: boolean }) {
         </span>
       </header>
 
-      <p className="whitespace-pre-wrap break-words text-sm">{item.text}</p>
+      <p className="whitespace-pre-wrap wrap-break-word text-sm">{item.text}</p>
 
       {drafts && item.replyStatus !== 'SENT' && (
         <div className="mt-3">
