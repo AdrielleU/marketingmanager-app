@@ -1,4 +1,4 @@
-import PgBoss from 'pg-boss';
+import { PgBoss, type JobWithMetadata } from 'pg-boss';
 import { db } from '@/lib/db';
 import { draftPendingReplies, recoverInterruptedDrafts } from '@/lib/drafts';
 import { INBOX_CRON, INBOX_QUEUE, recoverInterruptedReplies, sendPendingReplies, syncInbox } from '@/lib/inbox';
@@ -9,6 +9,7 @@ import {
   PUBLISH_QUEUE,
   publishTarget,
   refreshMetrics,
+  requeuePublishingPosts,
   type PublishJob,
 } from '@/lib/publishing';
 
@@ -20,11 +21,12 @@ async function main() {
   boss.on('error', (e) => log.error('pg-boss error', { error: e }));
   await boss.start();
 
-  await boss.createQueue(PUBLISH_QUEUE);
+  // exclusive: at most one queued or running job per target (singletonKey), so re-queuing is safe
+  await boss.createQueue(PUBLISH_QUEUE, { policy: 'exclusive' });
   await boss.createQueue(METRICS_QUEUE);
   await boss.createQueue(INBOX_QUEUE);
 
-  await boss.work<PublishJob>(PUBLISH_QUEUE, { includeMetadata: true, batchSize: 1 }, async ([job]) => {
+  await boss.work(PUBLISH_QUEUE, { includeMetadata: true, batchSize: 1 }, async ([job]: JobWithMetadata<PublishJob>[]) => {
     const isLastAttempt = job.retryCount >= job.retryLimit;
     await publishTarget(job.data.targetId, isLastAttempt);
   });
@@ -35,6 +37,7 @@ async function main() {
   await boss.schedule(INBOX_QUEUE, INBOX_CRON);
   await boss.work(INBOX_QUEUE, async () => syncInbox());
 
+  await requeuePublishingPosts(boss);
   await recoverInterruptedReplies();
   await recoverInterruptedDrafts();
 

@@ -1,4 +1,4 @@
-import type PgBoss from 'pg-boss';
+import type { PgBoss } from 'pg-boss';
 import { db } from './db';
 import { getFreshCredentials, markNeedsReconnect } from './channels';
 import { getProvider } from './providers';
@@ -37,35 +37,67 @@ export async function dispatchDuePosts(boss: PgBoss) {
     });
     if (claimed.count === 0) continue;
 
-    const targets = await db.postTarget.findMany({
-      where: { postId: id, status: 'PENDING' },
-      select: { id: true, channelId: true, channel: { select: { provider: true } } },
-    });
-    let delayed = 0;
-    let manual = 0;
-    for (const target of targets) {
-      const provider = getProvider(target.channel.provider);
-      // Posted by hand: no job, just hand it to a person in "Ready to post"
-      if (provider.connectType === 'manual') {
-        await db.postTarget.update({ where: { id: target.id }, data: { status: 'READY', readyAt: new Date() } });
-        manual++;
-        continue;
-      }
-      // Channels with a pace limit get the next free slot; the job waits in the queue until then
-      const pace = provider.pace;
-      const slot = pace ? await reserveSlot(target.id, target.channelId, pace) : null;
-      if (slot && slot.getTime() > Date.now()) delayed++;
-      await boss.send(PUBLISH_QUEUE, { targetId: target.id } satisfies PublishJob, {
-        singletonKey: target.id,
-        retryLimit: 3,
-        retryDelay: 60,
-        retryBackoff: true,
-        ...(slot ? { startAfter: slot } : {}),
-      });
-    }
+    const targets = await pendingTargets(id);
+    const { delayed, manual } = await enqueueTargets(boss, targets);
     log.info('dispatched post', { postId: id, channels: targets.length, delayedByPace: delayed, readyToPostByHand: manual });
     if (targets.length === 0) await finalizePost(id);
   }
+}
+
+/**
+ * Queues the jobs of posts left in PUBLISHING: the worker stopped between claiming a post and
+ * queuing its jobs, or the job tables were recreated (pg-boss upgrades can require that). Post
+ * rows are the source of truth, so nothing is lost with the queue. The publish queue is
+ * `exclusive`, so a target whose job is still queued, retrying or running isn't queued twice.
+ */
+export async function requeuePublishingPosts(boss: PgBoss) {
+  const posts = await db.post.findMany({ where: { status: 'PUBLISHING' }, select: { id: true } });
+  let queued = 0;
+  for (const { id } of posts) {
+    const targets = await pendingTargets(id);
+    if (targets.length === 0) {
+      await finalizePost(id);
+      continue;
+    }
+    queued += (await enqueueTargets(boss, targets)).queued;
+  }
+  if (queued > 0) log.info('re-queued publish jobs', { posts: posts.length, jobs: queued });
+}
+
+function pendingTargets(postId: string) {
+  return db.postTarget.findMany({
+    where: { postId, status: 'PENDING' },
+    select: { id: true, channelId: true, publishAfter: true, channel: { select: { provider: true } } },
+  });
+}
+
+async function enqueueTargets(boss: PgBoss, targets: Awaited<ReturnType<typeof pendingTargets>>) {
+  let queued = 0;
+  let delayed = 0;
+  let manual = 0;
+  for (const target of targets) {
+    const provider = getProvider(target.channel.provider);
+    // Posted by hand: no job, just hand it to a person in "Ready to post"
+    if (provider.connectType === 'manual') {
+      await db.postTarget.update({ where: { id: target.id }, data: { status: 'READY', readyAt: new Date() } });
+      manual++;
+      continue;
+    }
+    // Channels with a pace limit get the next free slot; the job waits in the queue until then.
+    // A target re-queued after a restart keeps the slot it already reserved.
+    const pace = provider.pace;
+    const slot = target.publishAfter ?? (pace ? await reserveSlot(target.id, target.channelId, pace) : null);
+    if (slot && slot.getTime() > Date.now()) delayed++;
+    const jobId = await boss.send(PUBLISH_QUEUE, { targetId: target.id } satisfies PublishJob, {
+      singletonKey: target.id,
+      retryLimit: 3,
+      retryDelay: 60,
+      retryBackoff: true,
+      ...(slot ? { startAfter: slot } : {}),
+    });
+    if (jobId) queued++;
+  }
+  return { queued, delayed, manual };
 }
 
 /** Publishes one post to one channel. Throws to let pg-boss retry, unless this is the last attempt. */
