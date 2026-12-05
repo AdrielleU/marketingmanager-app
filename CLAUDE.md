@@ -61,7 +61,7 @@ See `.env.example`. Required: `DATABASE_URL`, `APP_URL`, `ENCRYPTION_KEY` (`open
 3. Add a letter mark in `src/components/provider-icon.tsx`.
 4. Document the app setup (callback URL, scopes) in README "Connecting channels" and add its env vars to `.env.example`.
 
-## Standard compliance (development-standard Rev 4, checked 2026-12-05 by scripts-dev/linux/compliance-check.sh)
+## Standard compliance (development-standard Rev 5, checked 2026-12-05 by development-standard/tools/compliance-check.sh)
 <!-- [x] met · [~] partly · [ ] gap · [-] n/a · [?] check by hand. Edit notes on [?]/[-] lines; the script keeps them. -->
 - [x] 1.1 README.md says what the project is, who uses it, how to run it… — README present
 - [x] 1.2 CLAUDE.md holds the project's exact commands (setup, check,… — CLAUDE.md imports the standard
